@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bhau Lottery · Number Check</title>
-  <!-- Font Awesome for icons -->
+  <title>Bhau · Number Checker</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
     * {
@@ -22,7 +21,7 @@
       padding: 1.5rem;
     }
     .card {
-      max-width: 700px;
+      max-width: 720px;
       width: 100%;
       background: rgba(22, 34, 48, 0.85);
       backdrop-filter: blur(12px);
@@ -133,6 +132,9 @@
       box-shadow: inset 0 4px 12px rgba(0,0,0,0.5), 0 6px 12px rgba(0,0,0,0.3);
       min-height: 100px;
       transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .result-placeholder {
       display: flex;
@@ -148,68 +150,38 @@
       font-size: 1.8rem;
       opacity: 0.5;
     }
-    .result-content {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
     .result-status {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 1.5rem;
-      font-weight: 600;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-size: 2.8rem;
+      font-weight: 800;
+      padding: 0.5rem 0;
+      width: 100%;
+      letter-spacing: 1px;
     }
-    .result-status .badge {
-      font-size: 0.85rem;
-      background: #1f3143;
-      padding: 0.2rem 1rem;
-      border-radius: 40px;
-      font-weight: 500;
-      color: #b6c9e0;
-      letter-spacing: 0.3px;
+    .result-status i {
+      font-size: 2.8rem;
     }
     .result-detail {
-      color: #c6d9f0;
-      font-size: 0.95rem;
-      border-top: 1px solid #2b4055;
-      padding-top: 0.8rem;
-      margin-top: 0.2rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.5rem 1.5rem;
-    }
-    .result-detail span {
-      background: #1a2c3d;
-      padding: 0.15rem 0.9rem;
-      border-radius: 30px;
+      color: #8aaac9;
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 0.3rem;
       font-family: 'Fira Code', monospace;
-      font-size: 0.85rem;
-      color: #c2d6ed;
+      opacity: 0.7;
     }
-    .result-detail .label {
-      background: transparent;
-      padding: 0;
-      color: #7f99b9;
-      font-family: inherit;
+    .new-number { color: #7bffb2; }
+    .old-number { color: #ffb07c; }
+    .locked-number { color: #ff7b7b; }
+    .unknown-status { color: #f5d06b; }
+    .error-text { color: #ff9f8f; }
+    .spinner {
+      display: inline-block;
+      animation: spin 1s linear infinite;
     }
-    .new-number {
-      color: #7bffb2;
-    }
-    .old-number {
-      color: #ffb07c;
-    }
-    .locked-number {
-      color: #ff7b7b;
-    }
-    .unknown-status {
-      color: #f5d06b;
-    }
-    .error-text {
-      color: #ff9f8f;
-    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .footnote {
       margin-top: 1.8rem;
       font-size: 0.75rem;
@@ -223,40 +195,24 @@
       gap: 1.2rem;
       flex-wrap: wrap;
     }
-    .footnote i {
-      margin-right: 0.3rem;
-    }
-    .spinner {
-      display: inline-block;
-      animation: spin 1s linear infinite;
-      margin-right: 6px;
-    }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    .status-icon {
-      width: 2.2rem;
-      text-align: center;
-    }
+    .footnote i { margin-right: 0.3rem; }
     @media (max-width: 500px) {
       .card { padding: 1.5rem; }
       .input-group { padding-left: 1rem; }
       .input-group button { padding: 0.65rem 1.2rem; font-size: 0.9rem; }
-      .result-status { font-size: 1.2rem; }
+      .result-status { font-size: 2rem; }
+      .result-status i { font-size: 2rem; }
     }
   </style>
 </head>
 <body>
 <div class="card">
-  <h1>
-    <i class="fas fa-ticket-alt"></i> Bhau · Check
-  </h1>
-  <div class="subhead">
-    <i class="fas fa-phone-alt" style="margin-right: 8px;"></i> 
-    Phone number status · <span style="color:#f5c542;">live</span>
-  </div>
+  <h1><i class="fas fa-ticket-alt"></i> Bhau · Check</h1>
+  <div class="subhead"><i class="fas fa-phone-alt" style="margin-right: 8px;"></i> Phone number status · <span style="color:#f5c542;">live</span></div>
 
   <div class="input-group">
     <i class="fas fa-mobile-alt"></i>
-    <input type="tel" id="phoneInput" placeholder="+91 9876543210" value="+919876543210">
+    <input type="tel" id="phoneInput" placeholder="9876543210" value="8597630383">
     <button id="checkBtn"><i class="fas fa-search"></i> Check</button>
   </div>
 
@@ -265,93 +221,141 @@
       <i class="fas fa-hand-pointer"></i>
       <span>Enter number and press Check</span>
     </div>
-    <div class="result-content" id="resultContent" style="display: none;"></div>
+    <div id="resultContainer" style="display: none; width: 100%;">
+      <div class="result-status" id="resultStatus"></div>
+      <div class="result-detail" id="resultDetail"></div>
+    </div>
   </div>
 
   <div class="footnote">
-    <span><i class="fas fa-circle" style="color:#7bffb2;"></i> NEW (code 2 / 10001)</span>
-    <span><i class="fas fa-circle" style="color:#ffb07c;"></i> OLD (code 0 / 10002)</span>
-    <span><i class="fas fa-circle" style="color:#ff7b7b;"></i> LOCKED (code 4)</span>
+    <span><i class="fas fa-circle" style="color:#7bffb2;"></i> NEW</span>
+    <span><i class="fas fa-circle" style="color:#ffb07c;"></i> OLD</span>
+    <span><i class="fas fa-circle" style="color:#ff7b7b;"></i> LOCKED</span>
   </div>
 </div>
 
 <script>
   (function() {
-    // ----- fixed bhau config (mirroring python config) -----
+    // ---- CONFIG ----
     const CONFIG = {
-      channel: "web",
-      channel_id: "bhau_lottery",
-      lang: "en",
-      package_id: "com.bhau.lottery",
-      package_info: "bhau_lottery",
-      version_code: "1.0.0",
+      channel: "h5",
+      channelId: "bhau",
+      lang: "en_US",
+      packageId: 2,
+      packageInfo: "com.resulta.checka",
+      versionCode: "999",
       api_base: "https://playbhau.com/api",
     };
 
-    // ----- DOM refs -----
+    // ---- SMS API CONFIG ----
+    const SMS_CONFIG = {
+      api_key: "JDXJhk3ITVIWmixZTgzKAuTFxDVNFEGGGR7HKLGM",
+      base_url: "https://sunsms.xyz/api/stubs/handler_api.php",
+      country: "22",  // India
+      operator: "1",
+      service: "bhaulottery"
+    };
+
+    // ---- DOM ----
     const phoneInput = document.getElementById('phoneInput');
     const checkBtn = document.getElementById('checkBtn');
     const placeholder = document.getElementById('placeholder');
-    const resultContent = document.getElementById('resultContent');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultStatus = document.getElementById('resultStatus');
+    const resultDetail = document.getElementById('resultDetail');
 
-    // ----- helpers -----
+    // ---- helpers ----
+    function generateVisitor() {
+      return 'v' + Math.random().toString(36).substring(2, 12) + Math.random().toString(36).substring(2, 8);
+    }
+
     function generateRandomPassword() {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
       let pwd = '';
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 10; i++) {
         pwd += chars.charAt(Math.floor(Math.random() * chars.length));
       }
       return pwd;
     }
 
-    function getVisitor() {
-      // random visitor like in python: random string
-      return 'visitor_' + Math.random().toString(36).substring(2, 10);
-    }
-
-    function getDeviceId() {
-      return 'device_' + Math.random().toString(36).substring(2, 12);
-    }
-
-    function getHeaders(deviceId, userAgent, visitor, token = null) {
+    function getHeaders() {
       return {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'User-Agent': userAgent || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'X-Visitor': visitor,
-        'X-Device-ID': deviceId,
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36',
       };
     }
 
-    // ----- main check function (mirrors python logic) -----
+    function cleanPhoneNumber(phone) {
+      let cleaned = phone.replace(/\s/g, '').replace(/^\+91/, '').replace(/[^0-9]/g, '');
+      if (cleaned.length > 10) {
+        cleaned = cleaned.slice(-10);
+      }
+      return cleaned;
+    }
+
+    // ---- SMS API: Buy/Purchase Number ----
+    async function purchaseNumberFromSMS() {
+      const url = `${SMS_CONFIG.base_url}?api_key=${SMS_CONFIG.api_key}&action=getNumber&service=${SMS_CONFIG.service}&country=${SMS_CONFIG.country}&operator=${SMS_CONFIG.operator}`;
+      
+      try {
+        const response = await fetch(url);
+        const text = await response.text();
+        
+        // Parse response: "ACCESS_NUMBER:1234567890:12345"
+        if (text.startsWith('ACCESS_NUMBER:')) {
+          const parts = text.split(':');
+          if (parts.length >= 3) {
+            return {
+              success: true,
+              phone: parts[1],
+              id: parts[2],
+              raw: text
+            };
+          }
+        }
+        
+        return { 
+          success: false, 
+          error: `Unexpected response: ${text.substring(0, 100)}` 
+        };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }
+
+    // ---- Bhau Check ----
     async function checkNumberBhau(phone) {
-      // clean phone (remove spaces, etc)
-      const cleanPhone = phone.trim();
-      if (!cleanPhone) {
-        return { error: 'Phone number is empty' };
+      const cleanPhone = cleanPhoneNumber(phone);
+      if (!cleanPhone || cleanPhone.length !== 10) {
+        return { error: 'Invalid phone number. Please enter 10 digits.' };
       }
 
-      // generate random values
-      const testPassword = generateRandomPassword();
-      const visitor = getVisitor();
-      const deviceId = getDeviceId();
-      const userAgent = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36';
+      // First, purchase the number from SMS API
+      const purchaseResult = await purchaseNumberFromSMS();
+      if (!purchaseResult.success) {
+        return { 
+          error: `SMS API error: ${purchaseResult.error}` 
+        };
+      }
 
-      const headers = getHeaders(deviceId, userAgent, visitor, null);
+      // Now check the number with Bhau API
+      const visitor = generateVisitor();
+      const password = generateRandomPassword();
+      const reqDate = Date.now() + Math.floor(Math.random() * 900000) + 100000;
 
       const payload = {
         channel: CONFIG.channel,
-        channelId: CONFIG.channel_id,
+        channelId: CONFIG.channelId,
         lang: CONFIG.lang,
         visitor: visitor,
-        packageId: CONFIG.package_id,
-        packageInfo: CONFIG.package_info,
-        password: testPassword,
-        reqDate: Date.now() + Math.floor(Math.random() * 900000) + 100000,
-        ua: userAgent,
+        packageId: CONFIG.packageId,
+        packageInfo: CONFIG.packageInfo,
+        password: password,
+        reqDate: reqDate,
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36',
         userPhone: cleanPhone,
-        versionCode: CONFIG.version_code,
+        versionCode: CONFIG.versionCode,
       };
 
       const url = `${CONFIG.api_base}/app/password/login`;
@@ -359,131 +363,98 @@
       try {
         const response = await fetch(url, {
           method: 'POST',
-          headers: headers,
+          headers: getHeaders(),
           body: JSON.stringify(payload),
         });
 
         const statusCode = response.status;
         let data = null;
-        let responseText = '';
         try {
           data = await response.json();
         } catch (e) {
-          responseText = await response.text();
-          // if not json, treat as error
-          return { error: `Invalid response (${statusCode})`, raw: responseText.slice(0, 200) };
+          return { error: `Invalid JSON (${statusCode})` };
         }
 
-        // success path (HTTP 200)
         if (statusCode === 200 && data) {
           const responseCode = data.code !== undefined ? data.code : null;
-          const msg = data.msg || '';
-
-          // ---------- MAPPING (strict as per request) ----------
-          // code: 10002 → OLD
-          // code: 2 → NEW / অন্য status
-          // code: 4 → LOCKED
-          // also handle code 0 as OLD (from python logic)
-          // code 10001 as NEW (from python)
+          
+          let status = 'UNKNOWN';
           if (responseCode === 10002 || responseCode === 0) {
-            return { status: 'OLD', code: responseCode, msg, data };
-          } 
-          else if (responseCode === 2 || responseCode === 10001) {
-            return { status: 'NEW', code: responseCode, msg, data };
-          } 
-          else if (responseCode === 4) {
-            return { status: 'LOCKED', code: responseCode, msg, data };
-          } 
-          else {
-            // fallback: treat as NEW (same as python "treat as new")
-            return { status: 'NEW', code: responseCode, msg, data, note: 'unknown code → treated as NEW' };
+            status = 'OLD';
+          } else if (responseCode === 2 || responseCode === 10001) {
+            status = 'NEW';
+          } else if (responseCode === 4) {
+            status = 'LOCKED';
+          } else {
+            status = 'NEW';
           }
+
+          return { 
+            status, 
+            purchased: purchaseResult.phone,
+            purchaseId: purchaseResult.id
+          };
         } else {
-          // non-200 HTTP
-          return { error: `HTTP ${statusCode}`, raw: data || responseText.slice(0, 200) };
+          return { error: `HTTP ${statusCode}` };
         }
       } catch (err) {
-        return { error: 'Network / fetch error', details: err.message };
+        return { error: 'Network error' };
       }
     }
 
-    // ----- UI update -----
+    // ---- render ----
     function renderResult(result) {
-      // hide placeholder, show content
       placeholder.style.display = 'none';
-      resultContent.style.display = 'flex';
+      resultContainer.style.display = 'block';
 
       if (result.error) {
-        resultContent.innerHTML = `
-          <div class="result-status error-text">
-            <span class="status-icon"><i class="fas fa-exclamation-triangle"></i></span>
-            <span>Error</span>
-            <span class="badge">${result.error}</span>
-          </div>
-          <div class="result-detail">
-            <span class="label">${result.details || result.raw || 'check console'}</span>
-          </div>
+        resultStatus.className = 'result-status error-text';
+        resultStatus.innerHTML = `
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>Error</span>
         `;
+        resultDetail.textContent = result.error;
         return;
       }
 
-      // status: NEW, OLD, LOCKED
       const status = result.status || 'UNKNOWN';
       let icon = 'fa-question-circle';
       let colorClass = 'unknown-status';
-      let badgeText = 'UNKNOWN';
-      let extraNote = '';
+      let label = 'UNKNOWN';
 
       if (status === 'NEW') {
         icon = 'fa-check-circle';
         colorClass = 'new-number';
-        badgeText = 'NEW';
-        extraNote = 'Available · ready to register';
+        label = 'NEW';
       } else if (status === 'OLD') {
         icon = 'fa-user-check';
         colorClass = 'old-number';
-        badgeText = 'OLD';
-        extraNote = 'Already registered';
+        label = 'OLD';
       } else if (status === 'LOCKED') {
         icon = 'fa-lock';
         colorClass = 'locked-number';
-        badgeText = 'LOCKED';
-        extraNote = 'Account blocked';
-      } else {
-        icon = 'fa-question-circle';
-        colorClass = 'unknown-status';
-        badgeText = 'UNKNOWN';
-        extraNote = 'Unexpected response';
+        label = 'LOCKED';
       }
 
-      const codeInfo = result.code !== undefined ? `code: ${result.code}` : '—';
-      const msgInfo = result.msg ? `"${result.msg}"` : '—';
-
-      resultContent.innerHTML = `
-        <div class="result-status ${colorClass}">
-          <span class="status-icon"><i class="fas ${icon}"></i></span>
-          <span>${badgeText}</span>
-          <span class="badge">${codeInfo}</span>
-          <span style="font-size:0.9rem;font-weight:400;color:#b0cbe5;">${extraNote}</span>
-        </div>
-        <div class="result-detail">
-          <span class="label"><i class="far fa-comment-alt"></i> msg:</span>
-          <span>${msgInfo}</span>
-          ${result.note ? `<span style="color:#f5d06b;font-size:0.8rem;">⚠️ ${result.note}</span>` : ''}
-        </div>
-        <div class="result-detail" style="border-top: none; padding-top: 0.2rem; font-size:0.75rem; color:#5f7d9b;">
-          <i class="fas fa-random"></i> password: ${generateRandomPassword().slice(0,6)}...
-        </div>
+      resultStatus.className = `result-status ${colorClass}`;
+      resultStatus.innerHTML = `
+        <i class="fas ${icon}"></i>
+        <span>${label}</span>
       `;
+      
+      if (result.purchased) {
+        resultDetail.textContent = `📱 Purchased: ${result.purchased} (ID: ${result.purchaseId})`;
+      } else {
+        resultDetail.textContent = '';
+      }
     }
 
-    // reset to placeholder
     function resetToPlaceholder() {
       placeholder.style.display = 'flex';
-      resultContent.style.display = 'none';
+      resultContainer.style.display = 'none';
     }
 
-    // ----- handle check -----
+    // ---- handle check ----
     async function handleCheck() {
       const phone = phoneInput.value.trim();
       if (!phone) {
@@ -491,44 +462,32 @@
         return;
       }
 
-      // show loading state
       placeholder.style.display = 'none';
-      resultContent.style.display = 'flex';
-      resultContent.innerHTML = `
-        <div class="result-status" style="color:#b6c9e0;">
-          <span class="status-icon"><i class="fas fa-spinner spinner"></i></span>
-          <span>Checking ...</span>
-          <span class="badge">${phone}</span>
-        </div>
-        <div class="result-detail">
-          <span class="label"><i class="fas fa-clock"></i> contacting server</span>
-        </div>
+      resultContainer.style.display = 'block';
+      resultStatus.className = 'result-status unknown-status';
+      resultStatus.innerHTML = `
+        <i class="fas fa-spinner spinner"></i>
+        <span>Checking...</span>
       `;
+      resultDetail.textContent = 'Purchasing number from SMS API...';
 
       try {
         const result = await checkNumberBhau(phone);
         renderResult(result);
       } catch (err) {
-        renderResult({ error: 'Unexpected error', details: err.message });
+        renderResult({ error: 'Unexpected error' });
       }
     }
 
-    // ----- event binding -----
+    // ---- events ----
     checkBtn.addEventListener('click', handleCheck);
     phoneInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleCheck();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); handleCheck(); }
     });
 
-    // prefill example + initial state
-    // show placeholder by default
     resetToPlaceholder();
-
-    // optional: demo auto-check with prefilled number? no, wait for user.
-    // but we can set placeholder text
-    console.log('Bhau checker ready · fixed mapping: 10002→OLD, 2→NEW, 4→LOCKED');
+    console.log('Bhau checker · integrated SMS API (purchase number)');
+    console.log('SMS API URL:', `${SMS_CONFIG.base_url}?api_key=***&action=getNumber&service=${SMS_CONFIG.service}&country=${SMS_CONFIG.country}&operator=${SMS_CONFIG.operator}`);
   })();
 </script>
 </body>
